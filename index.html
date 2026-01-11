@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive sorting algorithm benchmark and visualization tool">
+  <title>Sorting Algorithms Benchmark - Interactive Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Hero Section -->
+  <header class="hero">
+    <h1>Sorting Algorithms Benchmark</h1>
+    <p class="hero-sub">Compare performance and visualizations for different sorting algorithms in real-time.</p>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container">
+    
+    <!-- Input Section -->
+    <section class="card" id="input-section">
+      <h2 class="section-title">
+        <span class="icon">⚙️</span>
+        Configure & Run
+      </h2>
+      
+      <p class="instruction">Enter numbers separated by commas (e.g., 5, 3, 8, 1, 2) and click "Sort" to see the algorithm in action.</p>
+      
+      <div class="form-group">
+        <label for="nums">Numbers to Sort</label>
+        <input 
+          id="nums" 
+          type="text" 
+          placeholder="e.g., 5, 3, 8, 1, 2" 
+          aria-label="Numbers input"
+          required 
+          pattern="^\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*$"
+          title="Enter numbers separated by commas, e.g. 1, 2, 3. Decimals allowed."
+          inputmode="numeric"
+          oninput="this.value = this.value.replace(/[^0-9,\.\-\s]/g, '')" 
+        />
+        <small class="hint">Supports integers and decimals, separated by commas</small>
+      </div>
+
+      <div class="form-group">
+        <label for="alg-select">Select Algorithm</label>
+        <select id="alg-select" aria-label="Select sorting algorithm">
+          <optgroup label="QuickSort Variants">
+            <option value="quick">QuickSort (non-mutating)</option>
+            <option value="inplace">QuickSort (in-place)</option>
+            <option value="inplace-iterative">QuickSort (in-place iterative)</option>
+          </optgroup>
+          <optgroup label="Other Algorithms">
+            <option value="bubble">Bubble Sort</option>
+            <option value="intro">Introsort</option>
+            <option value="parallel">Parallel Sort (Web Worker)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button id="run" class="btn-primary">
+          <span class="btn-icon">▶️</span>
+          Sort Now
+        </button>
+        <button id="clear" class="btn-secondary">
+          <span class="btn-icon">🗑️</span>
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <!-- Output Section -->
+    <section class="card" id="output-section">
+      <h2 class="section-title">
+        <span class="icon">📊</span>
+        Results
+      </h2>
+      
+      <div id="out-area">
+        <div class="output-label">Sorted Output:</div>
+        <pre id="out" aria-live="polite">---</pre>
+        
+        <div class="output-meta">
+          <div id="out-info" class="muted">
+            <span class="meta-item">
+              <strong>Time:</strong> <span id="time-value">-</span>
+            </span>
+            <span class="meta-item">
+              <strong>Count:</strong> <span id="count-value">-</span>
+            </span>
+          </div>
+          <div id="out-error" role="alert"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualization Section -->
+    <section class="card" id="visualization">
+      <h2 class="section-title">
+        <span class="icon">📈</span>
+        Interactive Visualization
+      </h2>
+      
+      <div class="viz-wrapper">
+        <!-- Control Panel -->
+        <div class="viz-control-panel">
+          <div class="control-group">
+            <h4>Data Setup</h4>
+            <div class="control-row">
+              <label for="viz-size">
+                Array Size: <strong id="viz-size-value">100</strong>
+              </label>
+              <input 
+                id="viz-size" 
+                type="range" 
+                min="10" 
+                max="400" 
+                value="100"
+                aria-label="Visualization array size" 
+              />
+            </div>
+            <button id="viz-random" class="btn-secondary">
+              <span class="btn-icon">🎲</span>
+              Generate Random Data
+            </button>
+          </div>
+
+          <div class="control-group">
+            <h4>Select Algorithms</h4>
+            <div id="viz-alg-list" role="group" aria-label="Algorithm selection">
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="quick" checked /> 
+                <span>Quick Sort</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="merge" checked /> 
+                <span>Merge Sort</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="bubble" /> 
+                <span>Bubble Sort</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="heap" /> 
+                <span>Heap Sort</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="insertion" /> 
+                <span>Insertion Sort</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="viz-alg-check" value="parallel" /> 
+                <span>Parallel Sort</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h4>Playback Controls</h4>
+            <div class="playback-buttons">
+              <button id="viz-run" class="btn-primary">
+                <span class="btn-icon">🚀</span>
+                Run Visualization
+              </button>
+              <button id="viz-play" class="btn-control" title="Play/Pause" aria-label="Play or pause visualization">
+                ⏯️
+              </button>
+              <button id="viz-step" class="btn-control" title="Step one frame" aria-label="Step through visualization">
+                ⏭️
+              </button>
+            </div>
+            
+            <div class="control-row">
+              <label for="viz-speed">
+                Speed: <strong id="viz-speed-value">8</strong>x
+              </label>
+              <input 
+                id="viz-speed" 
+                type="range" 
+                min="1" 
+                max="20" 
+                value="8"
+                aria-label="Visualization speed" 
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div class="viz-canvas-wrapper">
+          <canvas 
+            id="viz-canvas" 
+            width="900" 
+            height="240"
+            aria-label="Sorting visualization canvas"
+          ></canvas>
+          
+          <!-- Metrics Display -->
+          <div id="viz-metrics" class="metrics-panel" aria-live="polite">
+            <div class="metric-item">
+              <span class="metric-label">Comparisons</span>
+              <span class="metric-value" id="metric-comparisons">-</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Swaps</span>
+              <span class="metric-value" id="metric-swaps">-</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Time Elapsed</span>
+              <span class="metric-value" id="metric-time">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="card info-section">
+      <h2 class="section-title">
+        <span class="icon">💡</span>
+        About This Tool
+      </h2>
+      <div class="info-content">
+        <p>This interactive tool allows you to benchmark and visualize various sorting algorithms in real-time. You can:</p>
+        <ul>
+          <li>Compare different sorting algorithm implementations</li>
+          <li>Visualize how algorithms work step-by-step</li>
+          <li>Measure performance with custom datasets</li>
+          <li>Run multiple algorithms simultaneously for comparison</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Built for learning and exploration.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="src/quickSort.js"></script>
+  <script src="src/sortingAlgorithms.js"></script>
+  <script src="bundle-ui.js"></script>
+  
+  <script>
+    // Update range input displays
+    document.getElementById('viz-size').addEventListener('input', (e) => {
+      document.getElementById('viz-size-value').textContent = e.target.value;
+    });
+    
+    document.getElementById('viz-speed').addEventListener('input', (e) => {
+      document.getElementById('viz-speed-value').textContent = e.target.value;
+    });
+  </script>
+</body>
+</html>

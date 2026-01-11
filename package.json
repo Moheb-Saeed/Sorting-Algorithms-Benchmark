@@ -1,0 +1,20 @@
+{
+  "name": "quicksort-js-demo",
+  "version": "1.0.0",
+  "description": "QuickSort algorithm implementation, tests, and simple UI",
+  "main": "src/sortingAlgorithms.js",
+  "scripts": {
+  "test": "jest --runInBand",
+  "start": "node server.js",
+  "serve": "npx http-server -c-1"
+  },
+  "author": "",
+  "license": "MIT",
+  "jest": {
+    "testPathIgnorePatterns": ["<rootDir>/tests/test.js"]
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "jest": "^29.0.0"
+  }
+}
